@@ -28,7 +28,11 @@ def main() -> None:
     assert digest == EXPECTED_SHA256, f"entry.png changed: {digest}"
     os.makedirs("/output", exist_ok=True)
     shutil.copyfile(SOURCE, DEST)
-    print(f"wrote {DEST} ({len(data)} bytes, sha256={digest})")
+    # Verify the copy itself: read back what was written and compare.
+    with open(DEST, "rb") as f:
+        written = f.read()
+    assert hashlib.sha256(written).hexdigest() == EXPECTED_SHA256, "copy mismatch"
+    print(f"wrote {DEST} ({len(written)} bytes, sha256={digest})")
 
 
 if __name__ == "__main__":
